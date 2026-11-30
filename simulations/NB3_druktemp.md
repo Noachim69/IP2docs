@@ -1,7 +1,7 @@
 # NB 3: Druk, temperatuur en energie
 
 ```{warning}
-Vergeet niet naar main te gaan, te pullen, een nieuwe branch te maken vanaf main en daarin verder te werken!
+Vergeet niet naar main te gaan, te pullen, een nieuwe branch te maken vanaf main en daarin verder te werken! #check noah
 ```
 
 ## Doelen
@@ -222,9 +222,14 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
-    temp = 0.0 
-    ### YOUR CODE HERE ###
+    temp = 0
+    k = 1.380649*10**-23
+    f = 2 #?
+    for i in particles:
+        temp += (i.m*np.dot(i.v, i.v))/(k*f)
+    temp / len(particles) #in kelvin
     return temp
+#Opdracht 3: de massa klopt niet die is nu 1kg, maar eigleijk moet hij 10**-26kg  zijn. Omdat een stikstof molecuul gemiddeld zo zwaar is.
 ```
 
 <!-- #region tags=[] -->
@@ -246,13 +251,14 @@ create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperature(particles)
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time $(frames)$')
+plt.ylabel('Temperature $(K)$')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times,temperatures)
 plt.show()
 ```
 
@@ -348,6 +354,11 @@ pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
 ### YOUR CODE HERE ###
+create_particles(particles)
+
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
 
 plt.figure()
 plt.xlabel('Time [step]')
@@ -377,7 +388,30 @@ Zet je initiële waarden weer terug.
 
 ```python tags=[]
 ### YOUR CODE HERE ###
+#Als je de volume niet aanpast gaat de dichtheid van de deeltjes omhoog
+#waardoor er veel vaker botsingen plaatsvinden en de druk op de wanden erg stijgt
+#dit kan als gevolg hebben dat de simulatie onrealistisch is
+N = 400
+BOX_SIZE_0 = 30
+particles = []
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+create_particles(particles)
 
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
+BOX_SIZE_0 = 10
+N = 40                         
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -425,7 +459,17 @@ times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
 
 ```
 
@@ -437,7 +481,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Alle gebruikte parameters kloppen niet, een massa van 1 kg voor een luchtdeeltje, 40 totale deeltjes en de gekozen volume hebben nog niks te maken met de parameters van lucht in een fietsband. Daardoor komt onze berekening toch niet mooi uit.
 ```
 
 
@@ -449,7 +493,9 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Gemiddelde: De formule neemt zowel de huidige druk als die van de stap ervoor met een gewichtfactor a.\
+Voortschrijdend: Bij elke tijdstap wordt de gemiddelde opnieuw berekend.\
+Exponentieel: In de formule wordt de invloed van eerdere metingen steeds vermenigvuldigd met een factor 1 - a waardoor hun invloed exponentieel afneemt
 ```
 
 
@@ -479,7 +525,34 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+def P_theorie(particles):
+    P = 0
+    for p in particles:
+        P += (p.m*np.dot(p.v, p.v))/(2*BOX_SIZE_0**2)
+    return P
+
+particles = []
+N_steps = 500 
+
+pressures = np.zeros(N_steps, dtype=float)
+times = np.linspace(1, N_steps, N_steps)
+
+create_particles(particles)
+
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
+print("theoretische druk:", P_theorie(particles))
+print("gemiddelde simulatie:", np.mean(pressures))
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -492,8 +565,15 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 
 ```{solution} ex-druktemp9b
-Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+Omdat we nu 3 snelheden optellen geldt:\
+P = mNv$^2$/3V\
+Hieruit volgt:\
+PV = mNv$^2$/3\
+vergelegen met de ideale gaswet:\
+PV = nRT \
+We weten dat N = n*$N_a$ ($N_a$ is de constante van Avogadro) en dat $k_B$ = R/$N_a$\
+Oplossen voor k_B geeft:\
+K$_B$ = m * v$^2$/3T
 ```
 
 
@@ -520,12 +600,57 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 
 ```python
 ### YOUR CODE HERE ###
+N = 40
+BOX_SIZE_0 = 10*np.sqrt(N)/np.sqrt(40)
+particles = []
+N_steps = 1000 
+pressures = np.zeros(N_steps, dtype=float)
+
+times = np.linspace(1, N_steps, N_steps)
+
+create_particles(particles)
+
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+plt.figure()
+plt.hist(pressures, bins=20)
+plt.xlabel("Pressure [a.u.]")
+plt.ylabel("Aantal metingen")
+plt.show()
+#Breedte gedefinieerd als standaardafwijking
+print("breedte van de drukverdeling:", np.std(pressures))
 ```
 
 ```python
+### YOUR CODE HERE ###
+N = 80
+BOX_SIZE_0 = 10*np.sqrt(N)/np.sqrt(40)
+particles = []
+N_steps = 1000 
+pressures = np.zeros(N_steps, dtype=float)
 
+times = np.linspace(1, N_steps, N_steps)
 
+create_particles(particles)
 
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+plt.figure()
+plt.hist(pressures, bins=20)
+plt.xlabel("Pressure [a.u.]")
+plt.ylabel("Aantal metingen")
+plt.show()
+#Breedte gedefinieerd als standaardafwijking
+print("breedte van de drukverdeling:", np.std(pressures))
+```
+
+```python
+N_groot = 10**23
+#De breedte (Standaardafwijking) afneemt met 1/sqrt(N), hieruit volgt: Breedte_nieuw = Breedte*sqrt(N/N_nieuw)
+breedte_groot = np.std(pressures) * np.sqrt(N / N_groot)
+print("breedte bij 10^23 deeltjes:", breedte_groot) #Klaar
 ```
 
 ```python
