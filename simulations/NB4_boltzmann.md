@@ -27,7 +27,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 from scipy.optimize import curve_fit
-spannend
+
 
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
@@ -166,7 +166,12 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy = v_0
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+    
 ```
 
 
@@ -177,11 +182,34 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+N = 80
+v_0 = 0.5
+BOX_SIZE_0 = 10
 
-#def calculate_num_steps():
-#    return ...
+create_uniform_particles(particles)
+def calculate_num_steps():
+   return int(2*BOX_SIZE_0/particles[0].v[1])
 
-### YOUR CODE HERE ###
+
+x_kin_tot_per_frame = []
+y_kin_tot_per_frame = []
+for j in range(calculate_num_steps()):
+    take_time_step(particles)
+    y_kin_tot = 0
+    x_kin_tot = 0
+    for i in particles:
+        m_tot = i.m 
+        #x_kin = 0.5*m_tot*(i.v[0])**2
+        x_kin_tot += 0.5*m_tot*(i.v[0])**2
+        #y_kin = 0.5*m_tot*(i.v[1])**2
+        y_kin_tot += 0.5*m_tot*(i.v[1])**2
+    y_kin_tot_per_frame = np.append(y_kin_tot_per_frame,y_kin_tot)
+    x_kin_tot_per_frame = np.append(x_kin_tot_per_frame,x_kin_tot)
+plt.plot(np.arange(int(calculate_num_steps())),y_kin_tot_per_frame,'b.', label = 'y_kin');
+plt.plot(np.arange(int(calculate_num_steps())),x_kin_tot_per_frame,'k.', label = 'x_kin');
+plt.legend();
+
+num_steps = int(2*BOX_SIZE_0/particles[0].v[1])
 ```
 
 <!-- #region tags=[] -->
@@ -391,5 +419,9 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 ```
 
 ```python tags=["NB4_excellent"]
+
+```
+
+```python
 
 ```
