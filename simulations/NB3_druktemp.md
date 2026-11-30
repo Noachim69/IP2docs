@@ -222,13 +222,14 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
-    temp = 0.0 
+    temp = 0
     k = 1.380649*10**-23
     f = 2 #?
     for i in particles:
         temp += (i.m*np.dot(i.v, i.v))/(k*f)
-    temp / len(particles)
+    temp / len(particles) #in kelvin
     return temp
+#Opdracht 3: de massa klopt niet die is nu 1kg, maar eigleijk moet hij 10**-26kg  zijn. Omdat een stikstof molecuul gemiddeld zo zwaar is.
 ```
 
 <!-- #region tags=[] -->
@@ -254,8 +255,8 @@ for i in range(100):
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time $(frames)$')
+plt.ylabel('Temperature $(K)$')
 # plotten van tijd tegen temperatuur
 plt.plot(times,temperatures)
 plt.show()
@@ -532,8 +533,8 @@ def P_theorie(particles):
 
 particles = []
 N_steps = 500 
-pressures = np.zeros(N_steps, dtype=float)
 
+pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
@@ -565,14 +566,14 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Omdat we nu 3 snelheden optellen geldt:\
-P = mNv^2/3V\
+P = mNv$^2$/3V\
 Hieruit volgt:\
-PV = mNv^2/3\
+PV = mNv$^2$/3\
 vergelegen met de ideale gaswet:\
-PV = nRT\ 
-We weten dat N = n*N_a (N_a is de constante van Avogadro) en dat k_B = R/N_a\
+PV = nRT \
+We weten dat N = n*$N_a$ ($N_a$ is de constante van Avogadro) en dat $k_B$ = R/$N_a$\
 Oplossen voor k_B geeft:\
-K_B = m * v^2/3T
+K$_B$ = m * v$^2$/3T
 ```
 
 
@@ -647,9 +648,9 @@ print("breedte van de drukverdeling:", np.std(pressures))
 
 ```python
 N_groot = 10**23
-#Wij hebben opgezocht dat de breedte (Standaardafwijking) afneemt met 1/sqrt(N), hieruit volgt: Breedte_nieuw = Breedte*sqrt(N/N_nieuw)
+#De breedte (Standaardafwijking) afneemt met 1/sqrt(N), hieruit volgt: Breedte_nieuw = Breedte*sqrt(N/N_nieuw)
 breedte_groot = np.std(pressures) * np.sqrt(N / N_groot)
-print("breedte bij 10^23 deeltjes:", breedte_groot)
+print("breedte bij 10^23 deeltjes:", breedte_groot) #Klaar
 ```
 
 ```python
