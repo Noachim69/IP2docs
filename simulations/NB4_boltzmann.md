@@ -399,13 +399,24 @@ for i in range(5000):
 norm_counts = tot_counts / 20
 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return a*v*np.exp((-a*v**2)/2)
+    
+gare_bins = (bins[:-1] + bins[1:]) / 2
+plt.stairs(norm_counts, bins)    
+val, cov = curve_fit(maxwell2d, gare_bins, norm_counts, p0=[0])
+m = 1 #wtf is de massa
+k = 1.3801*10**-23
+T = m/(k*val[0])
+print(T)
+#plt.plot(gare_bins, maxwell2d(gare_bins, val[0]))
+# plt.show()
 ```
 
 ```{exercise}
 :label: ex-boltzmann-4
 Controleer of de temperatuur van de verdeling klopt met je verwachting en overeenkomt met de constanten die je bovenaan hebt gekozen. Daarna kun je de opdracht pushen naar GitHub en een merge doen. Ga je voor excellent? Doe dan eerst onderstaande opdracht.
 ```
+de temperatuur slaat nergens op komt omdat de massa nu 1 is maar in de werkelijkehid is die veel kleiner
 
 
 ```{exercise} 🌶 Uitbreiding
