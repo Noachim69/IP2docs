@@ -165,7 +165,13 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
+    for i in range(N):
+        vx = 0
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
     ### YOUR CODE HERE ###
+    
 ```
 
 
@@ -176,10 +182,36 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+create_uniform_particles(particles)
+def calculate_num_steps():
+   return 2*BOX_SIZE_0/(DT*V_0)
+num_steps = int(calculate_num_steps())
+def kin_enx(particles):
+    E = 0
+    for p in particles:
+        E += p.m*p.v[0]**2/2
+    return E
+        
+def kin_eny(particles):
+    E = 0
+    for p in particles:
+        E += p.m*p.v[1]**2/2
+    return E
 
-#def calculate_num_steps():
-#    return ...
+E_x = []
+E_y = []
+time = np.arange(0,num_steps)
+for i in range(num_steps):
+    take_time_step(particles)
+    E_x.append(kin_enx(particles))
+    E_y.append(kin_eny(particles))
 
+plt.plot(time,E_x, label = 'Kinetic Energy X')
+plt.plot(time,E_y, label = 'Kinetic Energy Y')
+plt.xlabel('Time $(steps)$')
+plt.ylabel('Energy $(Joule)$')
+plt.legend()
+plt.show()
 ### YOUR CODE HERE ###
 ```
 
@@ -368,9 +400,25 @@ for i in range(5000):
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
+bins_midden = (bins[:-1] + bins[1:])/2
 
-def maxwell2d(v,a):
+def maxwell2d(v,a): #a = m/kT
+    return a*v*np.e**(-a*v**2/2)
+var, cov = curve_fit(maxwell2d, bins_midden, norm_counts)
+x_test = np.linspace(0,3.4,10000)
+y_test = maxwell2d(x_test, *var)
+a_fit = var[0]
+k_B = 1.380649e-23
+#T = m/(a_fit * k_B) met m = 1.0 kg
+T1 = 1/(a_fit*k_B)
+#T = m/(a_fit * k_B) met m = 4.81e-26 kg (luchtdeeltje)
+T2 = 4.81e-26/(a_fit*k_B)
+print('de temperatuur is:', T1, 'K, als m = 1 kg')
+print('de temperatuur is:', T2, 'K, met luchtdeeltjes')
 ### YOUR CODE HERE ###
+plt.stairs(norm_counts, bins, fill='True')
+plt.plot(x_test, y_test)
+plt.show()
 ```
 
 ```{exercise}
@@ -390,5 +438,110 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 ```
 
 ```python tags=["NB4_excellent"]
+def create_uniform_particlesOP5(particles):
+    """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
+    particles.clear()
+    for i in range(N):
+        vx = 0
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        if i%2 == 0:
+            particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+        else:
+            particles.append(ParticleClass(m=4.0, v=[vx, vy], r=pos, R=RADIUS))
+
+create_uniform_particlesOP5(particles)
+num_bins = 20
+tot_counts_licht = np.zeros(num_bins, dtype=float)
+tot_counts_zwaar = np.zeros(num_bins, dtype=float)
+for i in range(5000):
+    take_time_step(particles)
+    if i % 250 == 0:
+        speeds_licht = [np.linalg.norm(p.v) for p in particles if p.m == 1.0]
+        speeds_zwaar = [np.linalg.norm(p.v) for p in particles if p.m == 4.0]
+        partial_counts_licht, bins = np.histogram(speeds_licht, bins=num_bins, density=True, range=[0,3*V_0])
+        partial_counts_zwaar, bins = np.histogram(speeds_zwaar, bins=num_bins, density=True, range=[0,3*V_0])
+        tot_counts_licht += partial_counts_licht
+        tot_counts_zwaar += partial_counts_zwaar
+bins_midden = (bins[:-1] + bins[1:])/2
+norm_counts_licht = tot_counts_licht / 20
+norm_counts_zwaar = tot_counts_zwaar / 20
+
+varL, covL = curve_fit(maxwell2d, bins_midden, norm_counts_licht)
+varZ, covZ = curve_fit(maxwell2d, bins_midden, norm_counts_zwaar)
+
+x_testL = np.linspace(0,3.4,10000)
+y_testL = maxwell2d(x_testL, *varL)
+
+x_testZ = np.linspace(0,3.4,10000)
+y_testZ = maxwell2d(x_testZ, *varZ)
+
+plt.figure()
+plt.stairs(norm_counts_licht, bins, fill=True, color = 'red', label='lichte deeltjes')
+plt.plot(x_testL, y_testL)
+plt.xlabel('Snelheid')
+plt.ylabel('Kans')
+plt.legend()
+plt.show()
+
+plt.figure()
+plt.stairs(norm_counts_zwaar, bins, fill=True,color = 'blue', label='zware deeltjes')
+plt.plot(x_testZ, y_testZ)
+plt.xlabel('Snelheid')
+plt.ylabel('Kans')
+plt.legend()
+plt.show()
+```
+
+```python
+schaal_licht = []
+schaal_zwaar = []
+#als kinetische energie gelijk blijft weten we dat de snelheid in het kwaardraat in relatie zit met de massa,
+#om de juiste schaal te vinden vermenigvuldigen wij dus met sqrt(m)
+for v in speeds_licht:
+    schaal_licht.append(v*np.sqrt(1)) #massa 1 
+for v in speeds_zwaar:
+    schaal_zwaar.append(v*np.sqrt(4)) #massa 4
+
+tot_counts_schaal_licht = np.zeros(num_bins)
+tot_counts_schaal_zwaar = np.zeros(num_bins)
+
+partial_schaal_licht, bins = np.histogram(schaal_licht, bins=num_bins, density=True)
+partial_schaal_zwaar, _ = np.histogram(schaal_zwaar, bins=num_bins, density=True)
+
+tot_counts_schaal_licht += partial_schaal_licht
+tot_counts_schaal_zwaar += partial_schaal_zwaar
+
+norm_schaal_licht = tot_counts_schaal_licht
+norm_schaal_zwaar = tot_counts_schaal_zwaar
+
+plt.figure()
+plt.stairs(norm_schaal_licht, bins, fill=True, color='red', label='Licht')
+plt.xlabel('geschaalde snelheid')
+plt.ylabel('Kans')
+plt.legend()
+plt.show()
+
+plt.figure()
+plt.stairs(norm_schaal_zwaar, bins, fill=True, color='blue', label='zwaar')
+plt.xlabel('geschaalde snelheid')
+plt.ylabel('Kans')
+plt.legend()
+plt.show()
+```
+
+```python
+#meer uitbreiding
+#is de temperatuur gelijk voor beide deeltjes grootte?
+a_fitL = varL[0]
+a_fitZ = varZ[0]
+k_B = 1.380649e-23
+#T = m/(a_fit * k_B) met m = 1.0 kg
+TL = 1/(a_fitL*k_B)
+TZ = 4/(a_fitZ*k_B)
+print('de temperatuur voor de lichte deeltjes is:', TL, 'en voor de zware:', TZ, 'deze verschillen met', np.abs(TL/TZ-1)*100,'%')
+```
+
+```python
 
 ```
