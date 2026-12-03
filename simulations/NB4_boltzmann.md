@@ -23,7 +23,7 @@ Zie voor de verdere inhoudelijke achtergrond de [Feynman lectures on Physics](ht
 Eerst nemen we de pakketten van Python en de constanten voor de simulatie over. 
 
 ```python tags=["NB4_init_1"]
-import numpy as np #check noah
+import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 from scipy.optimize import curve_fit
@@ -400,9 +400,25 @@ for i in range(5000):
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
+bins_midden = (bins[:-1] + bins[1:])/2
 
-def maxwell2d(v,a):
+def maxwell2d(v,a): #a = m/kT
+    return a*v*np.e**(-a*v**2/2)
+var, cov = curve_fit(maxwell2d, bins_midden, norm_counts)
+x_test = np.linspace(0,3.4,10000)
+y_test = maxwell2d(x_test, *var)
+a_fit = var[0]
+k_B = 1.380649e-23
+#T = m/(a_fit * k_B) met m = 1.0 kg
+T1 = 1/(a_fit*k_B)
+#T = m/(a_fit * k_B) met m = 4.81e-26 kg (luchtdeeltje)
+T2 = 4.81e-26/(a_fit*k_B)
+print('de temperatuur is:', T1, 'K, als m = 1 kg')
+print('de temperatuur is:', T2, 'K, met luchtdeeltjes')
 ### YOUR CODE HERE ###
+plt.plot(bins_midden, norm_counts, '.')
+plt.plot(x_test, y_test)
+plt.show()
 ```
 
 ```{exercise}
