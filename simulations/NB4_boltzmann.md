@@ -188,7 +188,8 @@ BOX_SIZE_0 = 10
 
 create_uniform_particles(particles)
 def calculate_num_steps():
-   return int(2*BOX_SIZE_0/particles[0].v[1])
+   return int(2*BOX_SIZE_0/(V_0*DT))
+
 
 
 x_kin_tot_per_frame = []
@@ -205,11 +206,11 @@ for j in range(calculate_num_steps()):
         y_kin_tot += 0.5*m_tot*(i.v[1])**2
     y_kin_tot_per_frame = np.append(y_kin_tot_per_frame,y_kin_tot)
     x_kin_tot_per_frame = np.append(x_kin_tot_per_frame,x_kin_tot)
-plt.plot(np.arange(int(calculate_num_steps())),y_kin_tot_per_frame,'b.', label = 'y_kin');
-plt.plot(np.arange(int(calculate_num_steps())),x_kin_tot_per_frame,'k.', label = 'x_kin');
+plt.plot(np.arange(int(calculate_num_steps())),y_kin_tot_per_frame,'b-', label = 'y_kin');
+plt.plot(np.arange(int(calculate_num_steps())),x_kin_tot_per_frame,'k-', label = 'x_kin');
 plt.legend();
 
-num_steps = int(2*BOX_SIZE_0/particles[0].v[1])
+num_steps = int(2*BOX_SIZE_0/(V_0*DT))
 ```
 
 <!-- #region tags=[] -->
@@ -402,9 +403,9 @@ def maxwell2d(v,a):
     return a*v*np.exp((-a*v**2)/2)
     
 gare_bins = (bins[:-1] + bins[1:]) / 2
-plt.stairs(norm_counts, bins)    
+plt.stairs(norm_counts, bins,fill='True')    
 val, cov = curve_fit(maxwell2d, gare_bins, norm_counts, p0=[0])
-m = 1 #wtf is de massa
+m = 4.81e-26 #wtf is de massa
 k = 1.3801*10**-23
 T = m/(k*val[0])
 print(T)
