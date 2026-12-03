@@ -165,7 +165,13 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
+    for i in range(N):
+        vx = 0
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
     ### YOUR CODE HERE ###
+    
 ```
 
 
@@ -176,10 +182,36 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+create_uniform_particles(particles)
+def calculate_num_steps():
+   return 2*BOX_SIZE_0/(DT*V_0)
+num_steps = int(calculate_num_steps())
+def kin_enx(particles):
+    E = 0
+    for p in particles:
+        E += p.m*p.v[0]**2/2
+    return E
+        
+def kin_eny(particles):
+    E = 0
+    for p in particles:
+        E += p.m*p.v[1]**2/2
+    return E
 
-#def calculate_num_steps():
-#    return ...
+E_x = []
+E_y = []
+time = np.arange(0,num_steps)
+for i in range(num_steps):
+    take_time_step(particles)
+    E_x.append(kin_enx(particles))
+    E_y.append(kin_eny(particles))
 
+plt.plot(time,E_x, label = 'Kinetic Energy X')
+plt.plot(time,E_y, label = 'Kinetic Energy Y')
+plt.xlabel('Time $(steps)$')
+plt.ylabel('Energy $(Joule)$')
+plt.legend()
+plt.show()
 ### YOUR CODE HERE ###
 ```
 
