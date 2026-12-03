@@ -532,7 +532,7 @@ plt.show()
 
 ```python
 #meer uitbreiding
-#is de temperatuur gelijk voor beide deeltjes grootte
+#is de temperatuur gelijk voor beide deeltjes grootte?
 a_fitL = varL[0]
 a_fitZ = varZ[0]
 k_B = 1.380649e-23
