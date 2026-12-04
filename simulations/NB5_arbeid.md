@@ -2,7 +2,6 @@
 
 ```{warning}
 Vergeet niet naar main te gaan, te pullen, een nieuwe branch te maken vanaf main en daarin verder te werken!
-fjgs;lkdjklh
 ```
 
 ## Doelen
@@ -60,6 +59,19 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from scipy.optimize import curve_fit
+
+BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
+N = 40                       # Aantal deeltjes
+V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
+RADIUS = 0.3                 # Straal van moleculen in nm
+DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
+V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
+# (negatief betekent zowel links als rechts naar binnen gericht)
+
 class ParticleClass: #Check noah
     def __init__(self, m, v, r, R):
         """ maakt een deeltje (constructor) """
@@ -165,6 +177,13 @@ def create_particles(particles):
 def temperature(particles) -> float:
     # De oplossing van je vorige werkblad
     ### YOUR CODE HERE ###
+    temp = 0
+    k = 1.380649*10**-23
+    f = 2 
+    for i in particles:
+        temp += (i.m*np.dot(i.v, i.v))/(k*f)
+    temp / len(particles) #in kelvin
+    #return temp
     return 0.0
         
 def handle_collisions(particles):
@@ -315,6 +334,14 @@ def left_right_collision(particle: ParticleClass):
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
         ### YOUR CODE HERE ###
+
+# def left_right_collision(particle: ParticleClass):
+#     """ botsingen met wanden links en rechts controleren en totale stoot bepalen """
+#     global impulse_outward, box_length
+#     if abs(particle.r[0]) + particle.R > box_length / 2:
+#         particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+#         impulse_outward += abs(particle.momentum[0]) * 2
+#         particle.v[0] *= -1
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
