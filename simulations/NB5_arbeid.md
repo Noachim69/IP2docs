@@ -582,10 +582,12 @@ create_particles(particles)     # resetten deeltjes
 
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
 ### YOUR CODE HERE ###
-ax, fig = plt.subplots(2,1)
-ax1 = (0,0)
-ax2 = (1,0)
-num_steps = 1000
+num_steps = 200
+temperatures1 = np.zeros(num_steps, dtype=float)
+temperatures2 = np.zeros(num_steps, dtype=float)
+work1 = np.zeros(num_steps, dtype=float)
+work2 = np.zeros(num_steps, dtype=float)
+
 particles = []
 volumes = np.zeros(num_steps, dtype=float)
 pressures = np.zeros(num_steps, dtype=float)
@@ -597,21 +599,18 @@ create_particles(particles)     # resetten deeltjes
 
 for i in range(num_steps):
     take_time_step(particles)
-    # RUIMTE VOOR UITWERKING
     #pressure[i] = pressure 
+    work1[i] = work
     volumes[i] = box_length * box_height
     pressures[i] = pressure
+    temperatures1[i] = temperature(particles)
 
 # PLOT GRAFIEK
-tijd = np.linspace(0,1000,1000)
-# ax1.title('...')
-# ax1.xlabel('volume $(m^2)$')
-# ax1.ylabel('druk $(Pa)$')
-ax1.plot(tijd, pressures,'r-')
-# ax2.title('...')
-# ax2.xlabel('volume $(m^2)$')
-# ax2.ylabel('druk $(Pa)$')
-# ax2.plot(volumes, temperature,'r-')
+plt.title('...')
+plt.xlabel('work')
+plt.ylabel('temp')
+plt.plot(work1, temperatures1,'r-')
+plt.show()
 
 
 v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
@@ -619,21 +618,18 @@ v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
 # Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
 ### YOUR CODE HERE ###
 
-num_steps = 1000
-
+num_steps = 200
 for i in range(num_steps):
     take_time_step(particles)
     # RUIMTE VOOR UITWERKING
     #pressure[i] = pressure 
+    work2[i] = work
     volumes[i] = box_length * box_height
     pressures[i] = pressure
+    temperatures2[i] = temperature(particles)
 
 # PLOT GRAFIEK
-# plt.title('...')
-# plt.xlabel('volume $(m^2)$')
-# plt.ylabel('druk $(Pa)$')
-tijd2 =  np.linspace(1000,2000,1000)
-ax1.plot(tijd2, pressures,'b-')
+plt.plot(work2, temperatures2,'b-')
 ```
 
 ```{exercise} Afhankelijk van snelheid
@@ -651,7 +647,58 @@ box_length = BOX_SIZE_0         # zetten zuiger terug
 v_piston = 5 * V_PISTON_0
 create_particles(particles)     # resetten deeltjes
 
+
+
+# geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
 ### YOUR CODE HERE ###
+num_steps = 1000
+temperatures1 = np.zeros(num_steps, dtype=float)
+temperatures2 = np.zeros(num_steps, dtype=float)
+work1 = np.zeros(num_steps, dtype=float)
+work2 = np.zeros(num_steps, dtype=float)
+
+particles = []
+volumes = np.zeros(num_steps, dtype=float)
+pressures = np.zeros(num_steps, dtype=float)
+
+pressure = 0.0
+box_length = BOX_SIZE_0         # zetten zuiger terug
+v_piston = V_PISTON_0
+create_particles(particles)     # resetten deeltjes 
+
+for i in range(num_steps):
+    take_time_step(particles)
+    #pressure[i] = pressure 
+    work1[i] = work
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
+    temperatures1[i] = temperature(particles)
+
+# PLOT GRAFIEK
+plt.title('...')
+plt.xlabel('work')
+plt.ylabel('temp')
+plt.plot(work1, temperatures1,'r-')
+plt.show()
+
+
+v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
+# geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt vergroot tot de beginpositie.
+# Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
+### YOUR CODE HERE ###
+
+num_steps = 1000
+for i in range(num_steps):
+    take_time_step(particles)
+    # RUIMTE VOOR UITWERKING
+    #pressure[i] = pressure 
+    work2[i] = work
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
+    temperatures2[i] = temperature(particles)
+
+# PLOT GRAFIEK
+plt.plot(work2, temperatures2,'b-')
 ```
 
 In deze laatste simulatie zie je (bij een correcte code) dat nog altijd netjes wordt voldaan aan de eerste hoofdwet. Ondanks dat, zie je dat het systeem niet terugkeert naar de begintoestand. In het boek wordt dit omschreven in het deel over 'quasi-equilibrium': Processen moeten voldoende traag plaatsvinden zodat er zich een evenwicht kan vormen binnen het gas. Als processen te snel plaatsvinden is er geen sprake van equilibrium en kun je de macroscopische thermodynamische formules niet langer gebruiken. 
