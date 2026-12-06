@@ -183,8 +183,8 @@ def temperature(particles) -> float:
     for i in particles:
         temp += (i.m*np.dot(i.v, i.v))/(k*f)
     temp / len(particles) #in kelvin
-    #return temp
-    return 0.0
+    return temp
+    #return 0.0
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -331,9 +331,18 @@ def left_right_collision(particle: ParticleClass):
     if particle.r[0] > box_length/2 - particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
         ### YOUR CODE HERE ###
+        particle.r[0] = box_length/2 - particle.R
+        v_oud = particle.v[0] 
+        particle.v[0] = -2*v_piston - v_oud
+        impulse_outward += particle.m*v_oud -particle.m*particle.v[0]
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
         ### YOUR CODE HERE ###
+        particle.r[0] = -box_length/2 + particle.R
+        v_oud = particle.v[0] 
+        particle.v[0] = 2*v_piston - v_oud
+        impulse_outward += particle.m*particle.v[0] - particle.m*v_oud
+    return impulse_outward
 
 # def left_right_collision(particle: ParticleClass):
 #     """ botsingen met wanden links en rechts controleren en totale stoot bepalen """
@@ -370,8 +379,9 @@ for i in range(num_steps):
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Volume')
-plt.ylabel('Temperature')
+plt.title('Temperatuur tijdens compressie')
+plt.xlabel('Volume $(m^2)$')
+plt.ylabel('Temperature $(k)$')
 
 temperatures = np.asarray(temperatures)
 
@@ -380,6 +390,7 @@ temperatures = np.asarray(temperatures)
 plt.plot(volumes, temperatures, '-r')
 
 plt.show()
+
 ```
 
 We zien nu een heel duidelijke afhankelijkheid van de temperatuur op het volume, zoals we ook verwachten vanwege de wet van behoud van energie. Een volgende logische stap is of deze grafiek ook daadwerkelijk overeenkomt met onze verwachting, maar daarvoor is het waardevol om ook informatie te halen uit de andere grootheden. 
@@ -394,6 +405,51 @@ In dit geval hoef je niet te letten op getallen en eenheden.
 ```python
 # breid deze code uit met jouw antwoord
 
+def left_right_collision(particle: ParticleClass):
+    """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
+    global box_length, v_piston, impulse_outward
+    if particle.r[0] > box_length/2 - particle.R:
+        # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
+        ### YOUR CODE HERE ###
+        particle.r[0] = box_length/2 - particle.R
+        v_oud = particle.v[0] 
+        particle.v[0] = 2*v_piston - v_oud
+        impulse_outward += particle.m*v_oud -particle.m*particle.v[0]
+    elif particle.r[0] < -box_length/2 + particle.R:
+        # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
+        ### YOUR CODE HERE ###
+        particle.r[0] = -box_length/2 + particle.R
+        v_oud = particle.v[0] 
+        particle.v[0] = -2*v_piston - v_oud
+        impulse_outward += particle.m*particle.v[0] - particle.m*v_oud
+    return impulse_outward
+        
+def handle_collisions(particles):
+    """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
+    num_particles = len(particles)
+    for i in range(num_particles):
+        for j in range(i+1, num_particles):
+            if collide_detection(particles[i], particles[j]):
+                particle_collision(particles[i], particles[j])
+
+def handle_walls(particles):
+    """ botsing met wanden controleren voor alle deeltjes in lijst en gemiddeld bepaling druk """
+    global pressure, impulse_outward, box_height, box_length   # om pressure buiten de functie te kunnen gebruiken
+    impulse_outward = 0.0
+    for p in particles:
+        left_right_collision(p)
+        top_down_collision(p)    
+    pressure = 0.95 * pressure + 0.05 * impulse_outward / ((2 * box_length + 2 * box_height) * DT) 
+
+def take_time_step(particles):
+    """ zet tijdstap voor een lijst deeltjes en verwerk alle botsingen onderling en met wanden """
+    global box_length, v_piston
+    box_length += 2 * v_piston * DT # zowel links als rechts zuiger
+    for p in particles:
+        p.update_position()
+    handle_walls(particles)  
+    handle_collisions(particles)
+
 num_steps = round(1/2 * BOX_SIZE_0 / (2 * -V_PISTON_0 * DT))
 particles = []
 volumes = np.zeros(num_steps, dtype=float)
@@ -407,9 +463,15 @@ create_particles(particles)     # resetten deeltjes
 for i in range(num_steps):
     take_time_step(particles)
     # RUIMTE VOOR UITWERKING
-    ### YOUR CODE HERE ###
+    #pressure[i] = pressure 
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
 
 # PLOT GRAFIEK
+plt.title('...')
+plt.xlabel('volume $(m^2)$')
+plt.ylabel('druk $(Pa)$')
+plt.plot(volumes, pressures,'r-')
 ```
 
 Als je simulatie klopt heeft deze grafiek de vorm van een machtsfunctie met een negatieve exponent. 
@@ -422,10 +484,7 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```
 
 ```{solution} ex-arbeid-05
-Jouw antwoord hier...
-
-### YOUR CODE HERE ###
-
+Het is een adiabatisch proces dus er geldt dat $PV^{\gamma}=constant$, $\gamma = C_p/C_v$,en we weten dat geldt $ \gamma =  (f + 2)/f$, waarin f de vrijheidsgraden zijn of wel de dimensies, dus $\gamma $ is 4/2=2
 ```
 
 Zoals al stond vermeld, zie je dat er een structureel verschil zit tussen de waarde die je verwacht en de waarde die je uit de fit krijgt. Dat komt doordat het model dat we hier hebben gebouwd niet voldoet aan de eisen voor een ideaal gas. Zoek op welke eisen er bij een ideaal gas horen en beantwoordt de volgende vraag:
@@ -436,9 +495,9 @@ Wat is de eis voor een ideaal gas waar onze simulatie niet aan voldoet? Wat zou 
 ```
 
 ```{solution} ex-arbeid-07
-Jouw antwoord hier...
-
-### YOUR CODE HERE ###
+PV =NKT, Pv=RT ?????
+niet last van elkaars aantrekkings kracht. ?????
+...
 ```
 
 ```python
@@ -483,13 +542,23 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward, work
     if particle.r[0] > box_length/2 - particle.R:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de rechter wand uit opgave 'wandbotsing'
-        # voeg nu ook de arbeid toe
+        particle.r[0] = box_length/2 - particle.R
+        v_oud = particle.v[0] 
+        particle.v[0] = 2*v_piston - v_oud
+        impulse_outward += particle.m*v_oud -particle.m*particle.v[0]        
+        #voeg nu ook de arbeid toe
         ### YOUR CODE HERE ###
+        work += v_piston*(particle.m*v_oud -particle.m*particle.v[0])
     elif particle.r[0] - particle.R < -box_length / 2:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de linker wand uit opgave 'wandbotsing'
+        particle.r[0] = -box_length/2 + particle.R
+        v_oud = particle.v[0] 
+        particle.v[0] = -2*v_piston - v_oud
+        impulse_outward += particle.m*particle.v[0] - particle.m*v_oud
         # voeg nu ook de arbeid toe
         ### YOUR CODE HERE ###
-
+        work += v_piston*(particle.m*particle.v[0] - particle.m*v_oud)
+    return impulse_outward, work
 ```
 
 ## Reversibiliteit
@@ -513,10 +582,58 @@ create_particles(particles)     # resetten deeltjes
 
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
 ### YOUR CODE HERE ###
+ax, fig = plt.subplots(2,1)
+ax1 = (0,0)
+ax2 = (1,0)
+num_steps = 1000
+particles = []
+volumes = np.zeros(num_steps, dtype=float)
+pressures = np.zeros(num_steps, dtype=float)
+
+pressure = 0.0
+box_length = BOX_SIZE_0         # zetten zuiger terug
+v_piston = V_PISTON_0
+create_particles(particles)     # resetten deeltjes 
+
+for i in range(num_steps):
+    take_time_step(particles)
+    # RUIMTE VOOR UITWERKING
+    #pressure[i] = pressure 
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
+
+# PLOT GRAFIEK
+tijd = np.linspace(0,1000,1000)
+# ax1.title('...')
+# ax1.xlabel('volume $(m^2)$')
+# ax1.ylabel('druk $(Pa)$')
+ax1.plot(tijd, pressures,'r-')
+# ax2.title('...')
+# ax2.xlabel('volume $(m^2)$')
+# ax2.ylabel('druk $(Pa)$')
+# ax2.plot(volumes, temperature,'r-')
+
+
 v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt vergroot tot de beginpositie.
 # Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
 ### YOUR CODE HERE ###
+
+num_steps = 1000
+
+for i in range(num_steps):
+    take_time_step(particles)
+    # RUIMTE VOOR UITWERKING
+    #pressure[i] = pressure 
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
+
+# PLOT GRAFIEK
+# plt.title('...')
+# plt.xlabel('volume $(m^2)$')
+# plt.ylabel('druk $(Pa)$')
+tijd2 =  np.linspace(1000,2000,1000)
+ax1.plot(tijd2, pressures,'b-')
 ```
 
 ```{exercise} Afhankelijk van snelheid
