@@ -39,6 +39,8 @@ We beginnen weer met de noodzakelijke pakketten en de constanten. Daar voegen we
 %  ```
 
 ```python
+
+```python
 # ruimte voor uitwerking
 
 import numpy as np
@@ -54,9 +56,9 @@ DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
 V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
 # (negatief betekent zowel links als rechts naar binnen gericht)
 
-```
 
-Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
+#Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
+```
 
 ```python
 class ParticleClass: #Check noah Echt
@@ -162,9 +164,12 @@ def create_particles(particles):
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
 def temperature(particles) -> float:
-    # De oplossing van je vorige werkblad
-    ### YOUR CODE HERE ###
-    return 0.0
+    temp = 0.0 
+    k = 1.380649*10**-23
+    f = 2 #?
+    for i in particles:
+        temp += (i.m*np.dot(i.v, i.v))/(k*f)
+    return temp
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -311,9 +316,17 @@ def left_right_collision(particle: ParticleClass):
     if particle.r[0] > box_length/2 - particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
         ### YOUR CODE HERE ###
+        impulse_outward -= particle.m * particle.v[0]
+        particle.v[0] = 2*v_piston - particle.v[0]
+        particle.r[0] = box_length/2 - particle.R
+        impulse_outward += particle.m * particle.v[0]
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
         ### YOUR CODE HERE ###
+        impulse_outward -= particle.m * particle.v[0]
+        particle.v[0] = 2*-v_piston - particle.v[0]
+        particle.r[0] = -box_length/2 + particle.R
+        impulse_outward += particle.m * particle.v[0]
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
@@ -342,8 +355,8 @@ for i in range(num_steps):
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Volume')
-plt.ylabel('Temperature')
+plt.xlabel('Volume (nm$^2$)')
+plt.ylabel('Temperature (K)')
 
 temperatures = np.asarray(temperatures)
 
